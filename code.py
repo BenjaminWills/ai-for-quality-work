@@ -1,46 +1,53 @@
-def most(L):
-    if L == []:
+from collections import Counter
+from typing import Any, Iterable, List, Optional, TypeVar
+
+T = TypeVar("T")
+
+
+def most_frequent(items: Iterable[T]) -> Optional[T]:
+    """Return the most frequent element from ``items`` or ``None`` if empty.
+
+    Uses ``collections.Counter`` for an O(n) implementation.
+    """
+    items_list = list(items)
+    if not items_list:
         return None
-    mx = 0
-    val = L[0]
-    for x in L:
-        c = L.count(x)
-        if c > mx:
-            mx = c
-            val = x
-    return val
+    return Counter(items_list).most_common(1)[0][0]
 
 
-def not_in_b_case_insnstv(a, b):
-    B = []
-    for z in b:
-        try:
-            B.append(z.lower())
-        except:
-            B.append(str(z).lower())
-    out = []
-    for ITEM in a:
-        try:
-            if ITEM.lower() not in B:
-                out.append(ITEM)
-        except:
-            if str(ITEM).lower() not in B:
-                out.append(ITEM)
-    return out
+def exclude_case_insensitive(a: Iterable[Any], b: Iterable[Any]) -> List[Any]:
+    """Return elements from ``a`` not present in ``b`` (case-insensitive).
+
+    Comparison is performed on the lowercase string representation of each
+    element.
+    """
+    b_lower = {str(x).lower() for x in b}
+    return [item for item in a if str(item).lower() not in b_lower]
 
 
-def fin(start, rate, years):
-    # rate is e.g. 0.05 for 5%
-    s = start
-    y = 0
-    while y < years:
-        s = s * (1+rate)
-        y = y+1
-    return s
+def future_value(start: float, rate: float, years: int) -> float:
+    """Compute future value after annual compounding.
+
+    ``rate`` is a decimal (e.g. 0.05 for 5%). ``years`` is converted to an
+    integer; a ``ValueError`` is raised for invalid values.
+    """
+    try:
+        years_int = int(years)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "years must be an integer or convertible to int") from exc
+
+    return float(start) * (1 + rate) ** years_int
+
+
+# Compatibility aliases for existing callers
+most = most_frequent
+not_in_b_case_insensitive = exclude_case_insensitive
+fin = future_value
 
 
 if __name__ == "__main__":
-    print(most([1, 2, 2, 3, 3, 3, 2]))
-    print(not_in_b_case_insnstv(
-        ['Apple', 'banana', 'Cherry'], ['BANANA', 'pear']))
-    print(fin(1000, 0.05, 3))
+    print(most_frequent([1, 2, 2, 3, 3, 3, 2]))
+    print(exclude_case_insensitive(
+        ["Apple", "banana", "Cherry"], ["BANANA", "pear"]))
+    print(future_value(1000, 0.05, 3))
